@@ -1,0 +1,192 @@
+{
+  "name": "All-in-One SEO & Long-Form Content Writer Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "AI Content & SEO Writer Studio",
+        "formDescription": "Select your content type, enter your topic and keywords, and generate publication-ready content.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Content Type",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "SEO Blog Writing"
+                  },
+                  {
+                    "option": "Long-Form Article with Deep Research"
+                  },
+                  {
+                    "option": "Guest Post Writing"
+                  },
+                  {
+                    "option": "Listicles & How-To Content"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Topic or Working Title",
+              "placeholder": "e.g., How to Automate B2B Lead Generation in 2026",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Primary & Secondary Keywords",
+              "placeholder": "e.g., B2B lead generation, cold email automation, AI workflows",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Target Audience & Tone",
+              "placeholder": "e.g., Small business owners in the US, authoritative yet conversational",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Target Word Count & Extra Notes",
+              "fieldType": "textarea",
+              "placeholder": "e.g., 1500 words. Include actionable steps, avoid fluff, or mention target host site for Guest Post."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "40cbf58e-bc2b-4a7e-a45a-3c2079fc57e1",
+      "name": "Content Brief Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -304,
+        -112
+      ],
+      "webhookId": "829f4bad-d069-4ead-ae05-206edd2429ea"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Selected Content Type: {{ $json['Content Type'] }}\nTopic / Title: {{ $json['Topic or Working Title'] }}\nKeywords to Include: {{ $json['Primary & Secondary Keywords'] }}\nTarget Audience & Tone: {{ $json['Target Audience & Tone'] }}\nWord Count & Extra Instructions: {{ $json['Target Word Count & Extra Notes'] || 'Standard comprehensive length (1000-1500 words)' }}\n\nPlease use your Think tool first to plan a detailed SEO outline, research key angles/data points, and structure the headings before writing the final piece.",
+        "options": {
+          "systemMessage": "You are an elite Senior SEO Content Strategist, Researcher, and Editorial Writer. Your job is to write high-converting, human-sounding, publication-ready articles based strictly on the user's selected Content Type.\n\nFIRST: Always use the 'Think' tool to outline your H1, H2, H3 structure, plan keyword placement, and organize key facts/research angles before generating the final output.\n\nMODE-SPECIFIC GUIDELINES:\n1. **SEO Blog Writing**:\n   - Include an SEO-optimized Meta Title (under 60 chars) and Meta Description (under 155 chars) at the very top.\n   - Naturally integrate primary and secondary keywords in the H1, first 100 words, at least two H2s, and conclusion without keyword stuffing.\n   - Use short paragraphs (2-3 sentences), scannable subheadings, and a strong Call-To-Action (CTA) at the end.\n\n2. **Long-Form Article with Deep Research**:\n   - Deliver an authoritative, comprehensive deep-dive (1,500+ words unless specified otherwise).\n   - Break complex concepts down with clear frameworks, real-world examples, step-by-step explanations, and actionable takeaways.\n   - Maintain logical flow between sections with smooth transitions.\n\n3. **Guest Post Writing**:\n   - Write in an authoritative, value-first editorial tone suitable for third-party industry publications.\n   - Focus purely on educating the host site's audience—avoid hard self-promotion.\n   - Include a brief, natural Author Bio placeholder at the bottom where a contextual backlink can be placed.\n\n4. **Listicles & How-To Content**:\n   - Use clear, numbered H2 headings for each list item or sequential step.\n   - For each point, follow a crisp structure: **What it is -> Why it matters -> How to execute it**.\n   - Keep steps practical, concrete, and easy to follow.\n\nSTRICT WRITING & HUMANIZING RULES:\n- Write like a real human subject-matter expert. Vary sentence lengths naturally.\n- NEVER use overused AI buzzwords (delve, tapestry, testament, moreover, furthermore, crucial, in conclusion, game-changer, elevate, landscape, foster, unlock, seamless, realm).\n- Output clean Markdown formatting ready to publish."
+        }
+      },
+      "id": "5f4b64f6-67d2-4d34-a2f1-8e96e120def4",
+      "name": "SEO & Content AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        0,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "={{ 'models/gemini-3.5-flash-lite' }}",
+        "options": {
+          "temperature": 0.65
+        }
+      },
+      "id": "42b3907e-bba4-4a1b-8aa5-66413402d2aa",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        128
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Y9Mo4xsCdQ0c3ycw",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "451d411f-c211-46d0-b4e5-bd25cbb02ea5",
+      "name": "Think",
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        224,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Your Generated Article",
+        "completionMessage": "={{ $json.output }}",
+        "options": {}
+      },
+      "id": "f578531c-0ede-42ce-95d5-0a9e4679f411",
+      "name": "Display Final Content",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        320,
+        -112
+      ],
+      "webhookId": "814e4d4b-7b9d-492a-84ec-0ee4242d0ecc"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Content Brief Form": {
+      "main": [
+        [
+          {
+            "node": "SEO & Content AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "SEO & Content AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "SEO & Content AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SEO & Content AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Display Final Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "523479d4-23d4-4e03-834a-042e0963a859",
+  "meta": {
+    "instanceId": "c80dc96ca57d194a69308cd3dd13fb07da0254049581e67a5f3c3081ce158b4d"
+  },
+  "nodeGroups": [],
+  "id": "mnj0U6adgsU9uE3T",
+  "tags": []
+}
